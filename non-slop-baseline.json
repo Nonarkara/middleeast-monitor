@@ -1,0 +1,105 @@
+{
+  "note": "These findings existed when the design law was adopted in this repository. They are a WORK QUEUE, not a clearance and not a naming. A naming has an owner, a reason, an anchor and an expiry; this file has none of those. Every entry stays here until it is fixed, or until STYLE.md names the choice on purpose (owner, reason, anchor, expiry). The gate does not fail on these, and it does fail on anything new. The key is the rule and the file, not the line: a line moves when the file is edited, and a queue that empties itself when the code shifts is not a queue.",
+  "created": "2026-12-04",
+  "tool": "non-slop",
+  "entries": [
+    {
+      "key": "accent-border-card@404.html",
+      "rule": "accent-border-card",
+      "file": "404.html",
+      "severity": "P2",
+      "scope": "file"
+    },
+    {
+      "key": "accent-border-card@index.html",
+      "rule": "accent-border-card",
+      "file": "index.html",
+      "severity": "P2",
+      "scope": "file"
+    },
+    {
+      "key": "dark-command-centre",
+      "rule": "dark-command-centre",
+      "file": "404.html",
+      "severity": "P1",
+      "scope": "project"
+    },
+    {
+      "key": "eyebrow-caps@404.html",
+      "rule": "eyebrow-caps",
+      "file": "404.html",
+      "severity": "P2",
+      "scope": "file"
+    },
+    {
+      "key": "eyebrow-caps@index.html",
+      "rule": "eyebrow-caps",
+      "file": "index.html",
+      "severity": "P2",
+      "scope": "file"
+    },
+    {
+      "key": "font-not-loaded",
+      "rule": "font-not-loaded",
+      "file": "404.html",
+      "severity": "P1",
+      "scope": "project"
+    },
+    {
+      "key": "font-not-loaded",
+      "rule": "font-not-loaded",
+      "file": "index.html",
+      "severity": "P1",
+      "scope": "project"
+    },
+    {
+      "key": "glass@404.html",
+      "rule": "glass",
+      "file": "404.html",
+      "severity": "P1",
+      "scope": "file"
+    },
+    {
+      "key": "heavy-image@docs/hero-banner.png",
+      "rule": "heavy-image",
+      "file": "docs/hero-banner.png",
+      "severity": "P2",
+      "scope": "file"
+    },
+    {
+      "key": "reduced-motion",
+      "rule": "reduced-motion",
+      "file": "404.html",
+      "severity": "P1",
+      "scope": "project"
+    },
+    {
+      "key": "shadow-everything@404.html",
+      "rule": "shadow-everything",
+      "file": "404.html",
+      "severity": "P1",
+      "scope": "file"
+    },
+    {
+      "key": "shadow-everything@index.html",
+      "rule": "shadow-everything",
+      "file": "index.html",
+      "severity": "P1",
+      "scope": "file"
+    },
+    {
+      "key": "z-index-guess@404.html",
+      "rule": "z-index-guess",
+      "file": "404.html",
+      "severity": "P1",
+      "scope": "file"
+    },
+    {
+      "key": "z-index-guess@index.html",
+      "rule": "z-index-guess",
+      "file": "index.html",
+      "severity": "P1",
+      "scope": "file"
+    }
+  ]
+}

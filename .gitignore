@@ -1,0 +1,5 @@
+# Local Netlify folder
+.netlify
+
+# non-slop render screenshots
+non-slop-shots/
