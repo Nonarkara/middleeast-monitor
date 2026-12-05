@@ -18,7 +18,7 @@ Created by [Dr. Non Arkaraprasertkul](https://github.com/Nonarkara). The in-app 
 
 ## What this is
 
-`index.html` is the whole product: markup, CSS, and fetch logic in one static file. There is no build step, no `package.json`, and no application backend in this repository. A local HTTP server is enough.
+`index.html` is the dashboard: markup, CSS, and fetch logic in one static file. There is no build step and no `package.json`. Cloudflare Pages also runs `functions/api/proxy`, which relays a fixed list of public feeds back to this origin. It does not score or summarize anything. A local static server still loads the page; the relay itself needs `wrangler pages dev` or the Pages deploy.
 
 On screen: a region map; conflict-status cards driven by news keywords; an RSS incident wall; humanitarian and market widgets; and below-fold tables (order of battle, air defense, ACLED, UNHCR, ReliefWeb, SIPRI). Optional Anthropic sitrep is a browser-side extra — paste a key in the UI if you want it; the dashboard loads without it.
 
@@ -28,7 +28,7 @@ It is **not** [`mem-by-non`](https://github.com/Nonarkara/mem-by-non). That sibl
 | --- | --- | --- |
 | Name | Middle East // War Monitor | MEM by NON |
 | Layout | One HTML file, CSS/JS inlined | Split `index.html` + `app.js` + `style.css` |
-| Data path | Browser fetches RSS/APIs (often via `globalmonitor.fly.dev` CORS proxy) | Client calls `https://global.nonarkara.org/api` |
+| Data path | Browser fetches RSS/APIs through same-origin `/api/proxy` | Client calls `https://global.nonarkara.org/api` |
 | Surface | News wall, conflict cards, below-fold tables | Tabbed MEM (INTEL, CONFLICT, SAT, PREDICT, PAPERS) |
 
 ---
@@ -55,7 +55,7 @@ Feeds go down. Proxies fail. Regex over news text is not a body count. Seeded ti
 
 | Class | What it means on this page | Examples in `index.html` |
 | --- | --- | --- |
-| **Measured** | A public feed or embed returned a payload, and the UI shows that payload (or a simple aggregate of it). | RSS via CORS proxies; [UNHCR](https://www.unhcr.org/refugee-statistics) population totals when the API answers; [Open-Meteo](https://open-meteo.com) weather; [USGS](https://earthquake.usgs.gov) quakes; [OpenSky](https://opensky-network.org) aircraft (off by default); [NASA EONET](https://eonet.gsfc.nasa.gov) / [GIBS](https://gibs.earthdata.nasa.gov) MODIS AOD; [NOAA SWPC](https://www.swpc.noaa.gov) K-index; [World Bank](https://data.worldbank.org) military expenditure; [OCHA HPC](https://api.hpc.tools); Yahoo Finance / [CoinGecko](https://www.coingecko.com) / [EIA](https://www.eia.gov) market calls when they succeed; [MarineTraffic](https://www.marinetraffic.com) and [TradingView](https://www.tradingview.com) embeds |
+| **Measured** | A public feed or embed returned a payload, and the UI shows that payload (or a simple aggregate of it). | RSS via `/api/proxy` (then rss2json or feed2json); [UNHCR](https://www.unhcr.org/refugee-statistics) population totals when the API answers; [Open-Meteo](https://open-meteo.com) weather; [USGS](https://earthquake.usgs.gov) quakes; [OpenSky](https://opensky-network.org) aircraft (off by default); [NASA EONET](https://eonet.gsfc.nasa.gov) / [GIBS](https://gibs.earthdata.nasa.gov) MODIS AOD; [NOAA SWPC](https://www.swpc.noaa.gov) K-index; [World Bank](https://data.worldbank.org) military expenditure; [OCHA HPC](https://api.hpc.tools); Yahoo Finance / [CoinGecko](https://www.coingecko.com) / [EIA](https://www.eia.gov) market calls when they succeed; [MarineTraffic](https://www.marinetraffic.com) and [TradingView](https://www.tradingview.com) embeds |
 | **Modelled** | Derived in the browser from text, keywords, or a formula — not a first-party statistic. | Conflict-status cards from headline keyword hits; death figures scraped by regex from [ReliefWeb](https://api.reliefweb.int) or news copy; “active fronts” counted from those keyword statuses; strategic risk gauge marked auto-calculated; optional Anthropic sitrep (three sentences from recent headlines, key stays in `localStorage`) |
 | **Seeded / static / simulated** | Shipped in the page so a panel is never empty. The UI already labels many of these. | Sidebar casualty/displacement **seeds** plus a random increment ticker until (or unless) a live path replaces them; threat gauges (`SIMULATED`); cyber & infrastructure (`SIMULATED`); SIPRI arms-transfer table (static, attributed); hardcoded map catalogues (bases, CSGs, embassies, facilities); ACLED **sample Feb 2025 table** while `ACLED_KEY` is empty |
 
@@ -69,10 +69,10 @@ This README does not republish seed totals or regex extracts. If a badge says ES
 
 ## How it works
 
-No server in this repo computes intelligence. The page is the client.
+Nothing in this repo computes intelligence. The page is the client. `functions/api/proxy` only fetches allowlisted public URLs and returns the body.
 
-1. **Serve static files.** GitHub Pages, Cloudflare Pages, or `python3 -m http.server`.
-2. **Cycle public RSS.** Reuters, AP (via RSSHub), Yahoo/AFP, BBC, Al Jazeera, The Guardian, CNN, DW, France 24, Euronews, TRT World — through `globalmonitor.fly.dev`, rss2json, or feed2json, on a staggered timer. A header countdown is visual only.
+1. **Serve the files.** GitHub Pages publishes the static tree from `main`. Cloudflare Pages project `middleeast-monitor` serves that tree plus `functions/`. `python3 -m http.server` loads the shell without the relay.
+2. **Cycle public RSS.** Reuters, AP (via RSSHub), Yahoo/AFP, BBC, Al Jazeera, The Guardian, CNN, DW, France 24, Euronews, TRT World — through `/api/proxy/raw`, then rss2json, then feed2json, on a staggered timer. A header countdown is visual only.
 3. **Paint the map.** Leaflet + Carto basemap. Toggle layers for US bases, naval groups, embassies, chokepoints, nuclear sites, NASA GIBS aerosol tiles, EONET events, OpenSky, and ACLED points when data is present.
 4. **Derive theatre cards.** Each region has a keyword list. Matching headlines lift status (tense → active / critical) and feed the left-rail cards and the fronts counter.
 5. **Fill supporting panels.** Humanitarian and market widgets fetch in parallel; failures leave stale or seeded values and a badge, rather than inventing a new official series.
@@ -85,6 +85,10 @@ CDN on the page: Leaflet 1.9.4, Chart.js 4, Google Fonts (Josefin Sans, JetBrain
 | File | Role |
 | --- | --- |
 | `index.html` | Entire dashboard (markup, CSS, JS) |
+| `functions/api/proxy/raw.js` | Pages Function: allowlisted upstream body |
+| `functions/api/proxy/get.js` | Pages Function: `{ contents, status }` wrapper |
+| `functions/_lib/feedProxy.mjs` | Allowlist, size cap, redirect checks, 180s cache |
+| `scripts/feed-proxy-contract.mjs` | Contract checks for that relay |
 | `docs/hero-banner.png` | README illustration only — not UI chrome |
 | `404.html` | GitHub Pages custom 404 (older snapshot of the same app) |
 | `apps-script.js` | Optional Apps Script visitor webhook **template** |
@@ -97,7 +101,7 @@ CDN on the page: Leaflet 1.9.4, Chart.js 4, Google Fonts (Josefin Sans, JetBrain
 
 ## How to run / fork
 
-No build. No npm.
+No build. No `package.json`.
 
 ```bash
 git clone https://github.com/Nonarkara/middleeast-monitor.git
@@ -105,7 +109,11 @@ cd middleeast-monitor
 python3 -m http.server 8080
 ```
 
-Open [http://localhost:8080](http://localhost:8080). Opening `index.html` as `file://` loads the shell; CORS-sensitive calls (including the optional Anthropic sitrep) behave more reliably from a local server.
+Open [http://localhost:8080](http://localhost:8080). Opening `index.html` as `file://` loads the shell; CORS-sensitive calls (including the optional Anthropic sitrep) behave more reliably from a local server. That static server does not run the feed relay. To exercise `/api/proxy` locally:
+
+```bash
+npx wrangler pages dev . --compatibility-date=2026-12-05
+```
 
 **Fork checklist**
 
