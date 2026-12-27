@@ -4573,8 +4573,6 @@ const TENSE_WORDS = [
 // ── TIER 2 — Major International Broadcasters (fetch every 3 min)
 const FEEDS = [
   // Tier 1 — Wire Services
-  { url: 'https://feeds.reuters.com/reuters/worldNews',            label: 'REUTERS WORLD', cls: 'reuters', tier: 1 },
-  { url: 'https://feeds.reuters.com/Reuters/worldNews',            label: 'REUTERS ME',    cls: 'reuters', tier: 1 },
   { url: 'https://rsshub.app/apnews/topics/middle-east',           label: 'AP',            cls: 'ap',      tier: 1 },
   { url: 'https://news.yahoo.com/rss/world',                       label: 'AFP',           cls: 'afp',     tier: 1 },
   // Tier 2 — Major International Broadcasters
@@ -5929,8 +5927,8 @@ async function fetchSingleFeed(feedCfg) {
     // Deduplicate cross-source stories, cap at 150
     allArticles = deduplicateArticles(allArticles);
 
-    // Reset cycle countdown when anchor feed (Reuters World) refreshes
-    if (feedCfg.label === 'REUTERS WORLD') countdownSec = FEED_CYCLE_MS / 1000;
+    // Reset cycle countdown when the anchor feed (BBC World) refreshes
+    if (feedCfg.label === 'BBC WORLD') countdownSec = FEED_CYCLE_MS / 1000;
 
     updateAllPanels(hasNew);
 
@@ -7047,8 +7045,6 @@ function initBelowFold() {
 // ── SOURCE CREDIBILITY MAP ─────────────────────────────────────
 // Built dynamically from FEEDS so it always stays in sync
 const CREDIBILITY = {
-  'REUTERS WORLD': { tier: 1, label: 'Tier 1 — Reuters wire service', cls: 't1' },
-  'REUTERS ME':    { tier: 1, label: 'Tier 1 — Reuters Middle East wire', cls: 't1' },
   'AP':            { tier: 1, label: 'Tier 1 — Associated Press wire service', cls: 't1' },
   'AFP':           { tier: 1, label: 'Tier 1 — Agence France-Presse via Yahoo News', cls: 't1' },
   'BBC WORLD':     { tier: 2, label: 'Tier 2 — BBC World Service', cls: 't2' },
