@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "v1-basic",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "-p", "4210", "."],
+      "port": 4210
+    }
+  ]
+}
