@@ -3,3 +3,6 @@
 
 # non-slop render screenshots
 non-slop-shots/
+
+# Wrangler local cache (holds account details; never commit)
+.wrangler/

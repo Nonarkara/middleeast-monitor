@@ -7,8 +7,8 @@
  *   GET /api/proxy/get?url=<encoded>  → { contents, status: { url, content_type } }
  *   GET /api/proxy/raw?url=<encoded>  → upstream body
  *
- * This relay fetches only the hosts this page already requests. rsshub.app is
- * pinned to /apnews/ because the rest of that host is itself a proxy.
+ * This relay fetches only the hosts this page already requests. A rule may pin
+ * a `pathPrefix` when the rest of a host must stay closed.
  * query2.finance.yahoo.com is not requested directly; Yahoo's chart API
  * sometimes redirects query1 there, and a redirect off this list is refused.
  */
@@ -21,7 +21,6 @@ const CACHE_SECONDS = 180;
 /** Hosts the relay will fetch. `pathPrefix` when set is required. */
 export const FEED_PROXY_RULES = [
     { host: 'feeds.reuters.com' },
-    { host: 'rsshub.app', pathPrefix: '/apnews/' },
     { host: 'news.yahoo.com' },
     { host: 'feeds.bbci.co.uk' },
     { host: 'www.aljazeera.com' },
@@ -30,13 +29,11 @@ export const FEED_PROXY_RULES = [
     { host: 'rss.dw.com' },
     { host: 'www.france24.com' },
     { host: 'www.euronews.com' },
-    { host: 'www.trtworld.com' },
     { host: 'api.reliefweb.int' },
     { host: 'api.acleddata.com' },
     { host: 'api.unhcr.org' },
     { host: 'query1.finance.yahoo.com' },
     { host: 'query2.finance.yahoo.com' },
-    { host: 'opensky-network.org' },
     { host: 'api.hpc.tools' },
 ];
 
@@ -189,6 +186,11 @@ const fetchUpstream = async (startHref, fetchImpl) => {
             }
             current = new URL(location, inspected.url).toString();
             continue;
+        }
+        if (!response.ok) {
+            // Never relay (and cache) an upstream error page as a 200 feed.
+            await response.body?.cancel?.();
+            return { ok: false, status: 502, error: 'Proxy fetch failed', message: `upstream status ${response.status}` };
         }
         const body = await readLimited(response);
         if (!body.ok) return body;

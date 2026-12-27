@@ -10,7 +10,6 @@ const ORIGIN = 'https://middleeast-monitor.pages.dev';
 
 const EXPECTED_RULES = [
     { host: 'feeds.reuters.com' },
-    { host: 'rsshub.app', pathPrefix: '/apnews/' },
     { host: 'news.yahoo.com' },
     { host: 'feeds.bbci.co.uk' },
     { host: 'www.aljazeera.com' },
@@ -19,13 +18,11 @@ const EXPECTED_RULES = [
     { host: 'rss.dw.com' },
     { host: 'www.france24.com' },
     { host: 'www.euronews.com' },
-    { host: 'www.trtworld.com' },
     { host: 'api.reliefweb.int' },
     { host: 'api.acleddata.com' },
     { host: 'api.unhcr.org' },
     { host: 'query1.finance.yahoo.com' },
     { host: 'query2.finance.yahoo.com' },
-    { host: 'opensky-network.org' },
     { host: 'api.hpc.tools' },
 ];
 
@@ -218,7 +215,12 @@ const fat = await call(bbc, {
 assert.equal(fat.status, 502);
 
 assert.equal(inspectUpstream('http://rss.cnn.com/rss/edition_world.rss').ok, true);
-assert.equal(inspectUpstream('https://rsshub.app/apnews/topics/middle-east').ok, true);
+assert.equal(inspectUpstream('https://rsshub.app/apnews/topics/middle-east').ok, false);
+assert.equal(inspectUpstream('https://opensky-network.org/api/states/all').ok, false);
+
+const upstreamError = await call(bbc, { fetchImpl: jsonFetch('blocked', { status: 403 }), cacheStore: memoryCache() });
+assert.equal(upstreamError.status, 502);
+assert.equal((await upstreamError.json()).message, 'upstream status 403');
 assert.equal(inspectUpstream('https://api.hpc.tools/v1/public/plan/year/2025?format=json').ok, true);
 
 const liveBbc = await handleFeedProxyRequest(new Request(

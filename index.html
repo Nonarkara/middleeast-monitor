@@ -3641,28 +3641,85 @@
   .wm-panel-open :is(button,a) { min-height: 44px; }
   .leaflet-control-attribution { max-width: calc(100vw - 8px); font-size: 11px; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* One top stack: sponsor strip, header, alert banner. Every offset derives from these. */
+  :root { --strip-h: 34px; --header-h: 56px; --ticker-h: 38px; --banner-h: 46px; --top-h: calc(var(--strip-h) + var(--header-h)); }
+  #sponsor-strip { height: var(--strip-h); box-sizing: border-box; }
+  #header { top: var(--strip-h); height: var(--header-h); }
+  /* Below the header's layer, and hidden when idle, so it never sits on the title. */
+  #breaking-banner { top: var(--top-h); z-index: 999; visibility: hidden; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.35s; }
+  #breaking-banner.visible { visibility: visible; }
+  #app { margin-top: var(--top-h); }
+  #app.banner-open { margin-top: calc(var(--top-h) + var(--banner-h)); }
+  #map-container:not(.fullscreen) { height: calc(100dvh - var(--top-h) - 44px - var(--ticker-h)) !important; }
+  #app.banner-open #map-container:not(.fullscreen) { height: calc(100dvh - var(--top-h) - var(--banner-h) - 44px - var(--ticker-h)) !important; }
+  #map-container.fullscreen { height: 100dvh !important; z-index: 2100; isolation: auto; }
+  #mob-nav { bottom: var(--ticker-h); }
+  #left-sidebar.wm-panel-open, #right-sidebar.wm-panel-open { top: var(--top-h); bottom: calc(44px + var(--ticker-h)); }
+  #app.banner-open :is(#left-sidebar, #right-sidebar).wm-panel-open { top: calc(var(--top-h) + var(--banner-h)); }
+  .bf-section-header { top: var(--top-h); }
+  #aboutBtn { min-height: 28px; }
+  #aboutBtn::after { content: ''; position: absolute; inset: -3px -4px -12px -12px; }
+
+  button.layer-panel-title { display: block; width: 100%; min-height: 28px; text-align: left; border: 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+  button.layer-panel-title::after { content: '\2212'; float: right; margin-left: 12px; }
+  #map-layer-panel.collapsed { min-width: 0; }
+  #map-layer-panel.collapsed .layer-panel-title { border-bottom: 0; }
+  #map-layer-panel.collapsed .layer-panel-title::after { content: '+'; }
+  #map-layer-panel.collapsed .layer-row { display: none; }
+
+  @media (max-width: 768px) {
+    :root { --header-h: 48px; --ticker-h: 34px; }
+    #sponsor-strip .sponsor-names { display: none; }
+    /* Dense control group: 32px rows. The panel starts closed so the map stays clear. */
+    #map-layer-panel { top: 60px; }
+    #map-layer-panel .layer-panel-title { min-height: 44px; font-size: 11px; }
+    #map-layer-panel .layer-row { min-height: 32px; padding: 0 8px; }
+    #map-legend { bottom: 40px; }
+    .banner-body { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto; align-content: center; column-gap: 8px; row-gap: 2px; height: 44px; min-height: 44px; max-height: 44px; padding: 0 8px; }
+    .banner-tag { grid-area: 1 / 1; font-size: 10px; letter-spacing: 1px; padding: 1px 6px; }
+    .banner-queue { grid-area: 2 / 1; }
+    .banner-countdown { grid-area: 2 / 1; justify-self: end; }
+    .banner-content { grid-area: 1 / 2 / 3 / 3; order: 0; flex-direction: column; align-items: flex-start; gap: 0; }
+    .banner-source { line-height: 10px; }
+    .banner-text { flex: none; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 12px; line-height: 1.25; }
+    .banner-dismiss { grid-area: 1 / 3 / 3 / 4; }
+  }
+  /* The theme button stays on screen at the narrowest widths. */
+  @media (max-width: 360px) {
+    #header { padding: 0 8px; gap: 6px; }
+    #header .logo { font-size: 12px; letter-spacing: 0; }
+  }
+  @media (min-width: 769px) and (max-width: 960px) {
+    #refresh-countdown { display: none; }
+    #clock { white-space: nowrap; }
+    #header { gap: 10px; padding: 0 12px; }
+    #header .logo { letter-spacing: 1px; }
+  }
+  /* White headline text was unreadable on the light banner. */
+  html[data-theme="light"] .banner-text { color: #5a0d0d; }
 </style>
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0da324da0e204440a172088c0fafc92c"}' ></script>
 </head>
 <body>
 
 <!-- SPONSOR LOGOS — always visible, above everything -->
-<div style="position:fixed;top:0;left:0;right:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:4px 0;background:rgba(10,14,20,0.95);border-bottom:1px solid rgba(255,255,255,0.06);">
+<div id="sponsor-strip" style="position:fixed;top:0;left:0;right:0;z-index:2000;display:flex;align-items:center;justify-content:center;background:rgba(10,14,20,0.95);border-bottom:1px solid rgba(255,255,255,0.06);">
   <div style="display:flex;align-items:center;gap:12px;">
     <div style="background:#fff;padding:4px 10px;border-radius:0;display:flex;align-items:center;gap:8px;">
       <img src="https://nonarkara.github.io/globalmonitor/pmua-logo.webp" alt="PMUA" style="height:20px;object-fit:contain;" onerror="this.style.display='none'">
       <div style="width:1px;height:14px;background:rgba(0,0,0,0.08);"></div>
-      <img src="https://nonarkara.github.io/globalmonitor/Logo%20depa-01.png" alt="depa" style="height:16px;object-fit:contain;" onerror="this.style.display='none'">
+      <img src="https://nonarkara.github.io/globalmonitor/depa-logo.png" alt="depa" style="width:38px;height:20px;object-fit:cover;" onerror="this.style.display='none'">
       <div style="width:1px;height:14px;background:rgba(0,0,0,0.08);"></div>
-      <img src="https://nonarkara.github.io/globalmonitor/axiom-logo.png" alt="Axiom" style="height:16px;object-fit:contain;" onerror="this.style.display='none'">
-      <img src="https://nonarkara.github.io/globalmonitor/retl-logo.svg" alt="ReTL" style="height:15px;object-fit:contain;" onerror="this.style.display='none'">
+      <img src="https://nonarkara.github.io/globalmonitor/axiom-logo.png" alt="Axiom" style="width:18px;height:18px;object-fit:cover;" onerror="this.style.display='none'">
+      <img src="https://nonarkara.github.io/globalmonitor/retl-logo.svg" alt="ReTL" style="width:44px;height:16px;object-fit:cover;" onerror="this.style.display='none'">
     </div>
-    <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(255,255,255,0.3);letter-spacing:1.5px;">PMUA · depa · AXIOM · ReTL</span>
+    <span class="sponsor-names" style="font-family:'JetBrains Mono',monospace;font-size:9px;color:rgba(255,255,255,0.3);letter-spacing:1.5px;">PMUA · depa · AXIOM · ReTL</span>
   </div>
 </div>
 
 <!-- HEADER -->
-<div id="header" style="top:30px !important;">
+<div id="header">
   <div class="pulse-dot"></div>
   <div class="logo">Middle East <span>//</span> War Monitor</div>
   <div class="live-badge">LIVE</div>
@@ -3859,7 +3916,7 @@
 
     <!-- AVIATION RADAR -->
     <div id="aviation-panel" style="border-top:1px solid var(--border);background:var(--surface1);padding:10px 10px 12px;flex-shrink:0">
-      <div class="stats-title">Aviation Radar <span class="stats-updated" id="aviation-updated">OPENSKY · LIVE</span></div>
+      <div class="stats-title">Aviation Radar <span class="stats-updated" id="aviation-updated">ADSB.LOL</span></div>
       <div id="aviation-body"><span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-dim)">Loading…</span></div>
     </div>
 
@@ -3885,7 +3942,7 @@
         <span class="icon-collapse">[ x ]  EXIT</span>
       </button>
       <div id="map-layer-panel">
-        <div class="layer-panel-title">LAYERS</div>
+        <button type="button" class="layer-panel-title" aria-expanded="true">LAYERS</button>
         <!-- rows injected by JS -->
       </div>
       <div id="map-legend">
@@ -4614,7 +4671,6 @@ const TENSE_WORDS = [
 // ── TIER 2 — Major International Broadcasters (fetch every 3 min)
 const FEEDS = [
   // Tier 1 — Wire Services
-  { url: 'https://rsshub.app/apnews/topics/middle-east',           label: 'AP',            cls: 'ap',      tier: 1 },
   { url: 'https://news.yahoo.com/rss/world',                       label: 'AFP',           cls: 'afp',     tier: 1 },
   // Tier 2 — Major International Broadcasters
   { url: 'https://feeds.bbci.co.uk/news/world/rss.xml',            label: 'BBC WORLD',     cls: 'bbc',     tier: 2 },
@@ -4625,7 +4681,6 @@ const FEEDS = [
   { url: 'https://rss.dw.com/rdf/rss-en-world',                   label: 'DW',            cls: 'dw',      tier: 2 },
   { url: 'https://www.france24.com/en/middle-east/rss',            label: 'FRANCE 24',     cls: 'france24',tier: 2 },
   { url: 'https://www.euronews.com/rss?level=theme&name=news',     label: 'EURONEWS',      cls: 'euronews',tier: 2 },
-  { url: 'https://www.trtworld.com/rss',                           label: 'TRT WORLD',     cls: 'trt',     tier: 2 },
 ];
 
 // Proxies tried in order for each feed. First hop is the same-origin Pages Function.
@@ -4777,10 +4832,11 @@ function initMap() {
     minZoom: 3,
     maxZoom: 18,
     zoomControl: true,
-    attributionControl: true,
+    attributionControl: false, // added once below, without the prefix
     worldCopyJump: false
   });
   window.map = map; // expose for resize handlers
+  new ResizeObserver(() => map.invalidateSize({ pan: false })).observe(document.getElementById('map-container'));
 
   tileLayer = L.tileLayer(TILE_URLS[theme], { maxZoom: 18, maxNativeZoom: 16, attribution: 'Esri, HERE, Garmin, OpenStreetMap contributors' }).addTo(map);
   // Force resize after layout settles — 50ms too short for complex CSS grids
@@ -4934,7 +4990,14 @@ function buildLayerPanel() {
       <span class="layer-check" id="lcheck-opensky">--</span>
     </div>`;
   // Append rows (title div already in HTML)
-  panel.querySelector('.layer-panel-title').insertAdjacentHTML('afterend', rowsHtml + dynRows);
+  const title = panel.querySelector('.layer-panel-title');
+  title.insertAdjacentHTML('afterend', rowsHtml + dynRows);
+  const setCollapsed = closed => {
+    panel.classList.toggle('collapsed', closed);
+    title.setAttribute('aria-expanded', String(!closed));
+  };
+  setCollapsed(window.matchMedia('(max-width: 768px)').matches);
+  title.addEventListener('click', () => setCollapsed(!panel.classList.contains('collapsed')));
 }
 
 function buildMapLegend() {
@@ -7429,25 +7492,47 @@ async function fetchWeather() {
   const el  = document.getElementById('wx-list');
   const upd = document.getElementById('wx-updated');
   if (!el) return;
-  try {
-    const results = await Promise.all(WX_CITIES.map(async c => {
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lng}&current=temperature_2m,weathercode,windspeed_10m&timezone=auto`;
-      const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
-      const d   = await res.json();
-      return { ...c, temp: d.current?.temperature_2m, code: d.current?.weathercode, wind: d.current?.windspeed_10m };
-    }));
-    el.innerHTML = results.map(r => `<div class="wx-row">
-      <span class="wx-city">${r.name}</span>
-      <span class="wx-temp">${r.temp !== undefined ? Math.round(r.temp) + '°C' : '—'}</span>
+  const TTL = 30 * 60 * 1000;
+  const MAX_STALE = 6 * 60 * 60 * 1000;
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem('mewm-wx') || 'null'); } catch (_) {}
+  const age = cached && Array.isArray(cached.rows) && cached.rows.length === WX_CITIES.length ? Date.now() - cached.at : Infinity;
+  const render = (rows, at, tag) => {
+    el.innerHTML = rows.map((r, i) => `<div class="wx-row">
+      <span class="wx-city">${WX_CITIES[i].name}</span>
+      <span class="wx-temp">${Number.isFinite(r.temp) ? Math.round(r.temp) + '°C' : '—'}</span>
       <span class="wx-cond">${WMO[r.code] ?? '—'}</span>
-      <span class="wx-wind">${r.wind !== undefined ? Math.round(r.wind) + ' km/h' : ''}</span>
+      <span class="wx-wind">${Number.isFinite(r.wind) ? Math.round(r.wind) + ' km/h' : ''}</span>
     </div>`).join('');
-    if (upd) upd.textContent = 'LIVE';
-  } catch(e) {
-    if (el) el.innerHTML = '<div style="font-family:\'JetBrains Mono\',monospace;font-size:9px;color:var(--text-dim)">Weather unavailable</div>';
-    console.warn('[Weather]', e.message);
+    if (upd) upd.textContent = tag + ' · ' + new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  };
+  let next = TTL;
+  if (age < TTL) {
+    render(cached.rows, cached.at, 'OPEN-METEO');
+    next = TTL - age;
+  } else {
+    try {
+      // One call for all cities: six parallel calls were answered with 429.
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${WX_CITIES.map(c => c.lat).join(',')}&longitude=${WX_CITIES.map(c => c.lng).join(',')}&current=temperature_2m,weathercode,windspeed_10m&timezone=auto`;
+      const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const list = [].concat(await res.json());
+      if (list.length !== WX_CITIES.length || !list.every(d => d.current)) throw new Error('unexpected payload');
+      const rows = list.map(d => ({ temp: d.current.temperature_2m, code: d.current.weathercode, wind: d.current.windspeed_10m }));
+      const at = Date.now();
+      try { localStorage.setItem('mewm-wx', JSON.stringify({ at, rows })); } catch (_) {}
+      render(rows, at, 'OPEN-METEO');
+    } catch (e) {
+      if (age < MAX_STALE) {
+        render(cached.rows, cached.at, 'CACHED');
+      } else {
+        el.innerHTML = '<div style="font-family:\'JetBrains Mono\',monospace;font-size:9px;color:var(--text-dim)">Weather unavailable</div>';
+        if (upd) upd.textContent = 'UNAVAILABLE';
+      }
+      console.warn('[Weather]', e.message);
+    }
   }
-  setTimeout(fetchWeather, 30 * 60 * 1000);
+  setTimeout(fetchWeather, next);
 }
 
 // ── FRONT LINE CIVILIAN POPULATION ─────────────────────────────
@@ -7919,38 +8004,45 @@ async function fetchSeismic() {
   }
 }
 
-// ── AVIATION RADAR (OpenSky) ──────────────────────────────────
+// ── AVIATION RADAR (adsb.lol) ─────────────────────────────────
+// The panel and the map layer share one request to our own function.
+let aircraftRequest = null;
+let aircraftRequestedAt = 0;
+function fetchAircraft() {
+  if (!aircraftRequest || Date.now() - aircraftRequestedAt > 60 * 1000) {
+    aircraftRequestedAt = Date.now();
+    aircraftRequest = fetch('/api/aircraft', { signal: AbortSignal.timeout(20000) })
+      .then(res => { if (!res.ok) throw new Error('aircraft HTTP ' + res.status); return res.json(); })
+      .then(data => { if (!Array.isArray(data.aircraft)) throw new Error('no aircraft array'); return data; })
+      .catch(e => { aircraftRequest = null; throw e; });
+  }
+  return aircraftRequest;
+}
+const aircraftClock = data => new Date(data.fetchedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
 async function fetchAviationRadar() {
   const el = document.getElementById('aviation-body');
   const ts = document.getElementById('aviation-updated');
   if (!el) return;
   try {
-    // OpenSky public API – all flights, no auth needed. bbox 10–42°N 24–65°E (includes Yemen / Houthi front)
-    const url = 'https://opensky-network.org/api/states/all?lamin=10&lomin=24&lamax=42&lomax=65';
-    const proxy = '/api/proxy/get?url=' + encodeURIComponent(url);
-    const res  = await fetch(proxy);
-    if (!res.ok) throw new Error('proxy HTTP ' + res.status);
-    const wrap = await res.json();
-    let data = null;
-    try { data = JSON.parse(wrap.contents); } catch (parseErr) { data = null; }
-    // API failure is not zero aircraft: require a parsed object with a states array
-    if (!data || typeof data !== 'object' || !Array.isArray(data.states)) throw new Error('OpenSky payload has no states array');
-    const count  = data.states.length;
-    const norm   = Math.min(count / 600, 1);
+    const data  = await fetchAircraft();
+    const count = data.aircraft.filter(a => !a.ground).length;
+    const norm  = Math.min(count / 600, 1);
     el.innerHTML = `
       <div class="avi-stat">
         <div>
           <div class="avi-count">${count}</div>
-          <div class="avi-label">ACTIVE FLIGHTS<br>10–42°N · 24–65°E</div>
+          <div class="avi-label">AIRBORNE, ADS-B SEEN<br>${Number(data.answered)}/${Number(data.points)} SAMPLE CIRCLES · 250 NM</div>
         </div>
       </div>
       <div class="avi-bar-wrap"><div class="avi-bar" style="width:${(norm*100).toFixed(0)}%"></div></div>
-      <div class="widget-src">SOURCE: <a href="https://opensky-network.org" target="_blank" rel="noopener">OpenSky Network ↗</a></div>`;
-    if (ts) ts.textContent = 'OPENSKY · ' + new Date().toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit'});
+      <div class="widget-src">SOURCE: <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol ↗</a> · not full-region coverage</div>`;
+    if (ts) ts.textContent = (data.stale ? 'STALE · ' : 'ADSB.LOL · ') + aircraftClock(data);
   } catch(e) {
+    // A failed request is not zero aircraft.
     el.innerHTML = '<span style="font-family:\'JetBrains Mono\',monospace;font-size:9px;color:var(--red)">Feed unavailable</span>';
-    if (ts) ts.textContent = 'OPENSKY · FEED UNAVAILABLE';
-    console.warn('[Aviation/OpenSky] failed:', e.message);
+    if (ts) ts.textContent = 'ADSB.LOL · FEED UNAVAILABLE';
+    console.warn('[Aviation/adsb.lol] failed:', e.message);
   }
 }
 
@@ -8170,7 +8262,7 @@ function initMobileNav() {
   function mobScrollTo(targetId) {
     const el = document.getElementById(targetId);
     if (!el) return;
-    const offset = 48; // header height
+    const offset = document.getElementById('header').getBoundingClientRect().bottom;
     const top = el.getBoundingClientRect().top + window.scrollY - offset;
     window.scrollTo({ top, behavior: 'smooth' });
   }
@@ -8268,6 +8360,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(fetchSeismic, 10 * 60 * 1000);
   fetchAviationRadar();
   setInterval(fetchAviationRadar, 2 * 60 * 1000);
+  setInterval(fetchOpenSkyMap, 2 * 60 * 1000); // no-op while the layer is off
 
   // ── New API panels ──────────────────────────────────────────
   fetchOilPrice();
@@ -8679,7 +8772,7 @@ async function fetchEONET() {
 }
 
 // ══════════════════════════════════════════════════════════════
-// OPENSKY — Aircraft positions on map
+// AIRCRAFT — positions on map (adsb.lol)
 // ══════════════════════════════════════════════════════════════
 let openskyLayerGroup = null;
 let openskyVisible = false;
@@ -8687,31 +8780,26 @@ let openskyVisible = false;
 async function fetchOpenSkyMap() {
   if (!openskyVisible) return;
   try {
-    const url   = 'https://opensky-network.org/api/states/all?lamin=10&lomin=24&lamax=42&lomax=65';
-    const proxy = '/api/proxy/get?url=' + encodeURIComponent(url);
-    const res   = await fetch(proxy, { signal: AbortSignal.timeout(10000) });
-    const wrap  = await res.json();
-    const data  = JSON.parse(wrap.contents || '{}');
-    const states = (data.states || []).filter(s => s[5] != null && s[6] != null);
+    const data = await fetchAircraft();
+    if (!openskyVisible) return; // switched off while loading
 
     if (openskyLayerGroup) openskyLayerGroup.clearLayers();
     else openskyLayerGroup = L.layerGroup().addTo(map);
 
-    states.slice(0, 100).forEach(s => {
-      const [,callsign,,,,lng,lat,,,,,,,,] = s;
-      if (!lat || !lng) return;
-      const cs = (callsign || '').trim() || '?';
-      L.circleMarker([lat, lng], {
+    data.aircraft.filter(a => !a.ground).forEach(a => {
+      L.circleMarker([a.lat, a.lon], {
         radius: 4, fillColor: '#4da6ff', color: '#4da6ff',
         weight: 1, opacity: 1, fillOpacity: 0.6
       }).bindPopup(`<div class="popup-inner">
         <div class="popup-region" style="color:#4da6ff">AIRCRAFT</div>
-        <div class="popup-headline" style="font-style:normal">${escapeHtml(cs)}</div>
-        <div style="font-size:9px;color:#aaa;margin-top:3px">${lat.toFixed(2)}°N ${lng.toFixed(2)}°E</div>
+        <div class="popup-headline" style="font-style:normal">${escapeHtml(a.callsign || '?')}${a.type ? ' · ' + escapeHtml(a.type) : ''}</div>
+        <div style="font-size:9px;color:#aaa;margin-top:3px">${a.lat.toFixed(2)}°N ${a.lon.toFixed(2)}°E · ${data.stale ? 'stale ' : ''}${aircraftClock(data)} · adsb.lol</div>
       </div>`).addTo(openskyLayerGroup);
     });
   } catch(e) {
-    console.warn('[OpenSky map] failed:', e.message);
+    // Old positions must not stay on the map as if current.
+    if (openskyLayerGroup) openskyLayerGroup.clearLayers();
+    console.warn('[Aircraft map] failed:', e.message);
   }
 }
 
@@ -8747,7 +8835,7 @@ function renderACLEDMapOverlay(events) {
 // MAP LAYER TOGGLES for new dynamic overlays
 // ══════════════════════════════════════════════════════════════
 let eonetVisible    = true;
-let openskyVisible2 = false; // aircraft off by default (API often rate-limited)
+let openskyVisible2 = false; // aircraft off by default
 let acledMapVisible = true;
 
 function toggleDynamicLayer(name) {
@@ -8779,7 +8867,7 @@ function updateDynLayerBtn(id, visible) {
 </script>
 
 <!-- About button (floating, non-obstructive) -->
-<button id="aboutBtn" style="position:fixed;bottom:12px;right:12px;z-index:2000;width:28px;height:28px;border-radius:50%;background:#141824;border:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.35);font:600 0.65rem/1 'JetBrains Mono',monospace;cursor:pointer;display:flex;align-items:center;justify-content:center;" title="About this project">i</button>
+<button id="aboutBtn" style="position:fixed;top:3px;right:4px;z-index:2000;width:28px;height:28px;border-radius:50%;background:#141824;border:1px solid rgba(255,255,255,0.08);color:rgba(255,255,255,0.35);font:600 0.65rem/1 'JetBrains Mono',monospace;cursor:pointer;display:flex;align-items:center;justify-content:center;" title="About this project">i</button>
 
 <!-- About modal -->
 <div id="aboutModal" style="display:none;position:fixed;inset:0;z-index:10000;align-items:center;justify-content:center;background:rgba(0,0,0,0.75);">
