@@ -292,6 +292,10 @@ export const handleFeedProxyRequest = async (request, deps = {}) => {
                 ...cors,
                 'Content-Type': payload.contentType,
                 'Cache-Control': `public, max-age=60, s-maxage=${CACHE_SECONDS}`,
+                // Upstream bytes are served from this origin. Sandbox them so a
+                // direct visit can never run a third party's script here.
+                'Content-Security-Policy': "sandbox; default-src 'none'",
+                'X-Content-Type-Options': 'nosniff',
             },
         });
     }
