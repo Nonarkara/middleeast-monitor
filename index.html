@@ -4630,9 +4630,9 @@ const FEEDS = [
   { url: 'https://www.trtworld.com/rss',                           label: 'TRT WORLD',     cls: 'trt',     tier: 2 },
 ];
 
-// Proxies tried in order for each feed
+// Proxies tried in order for each feed. First hop is the same-origin Pages Function.
 const PROXIES = [
-  { type: 'globalmonitor-raw', base: 'https://globalmonitor.fly.dev/api/proxy/raw?url=' },
+  { type: 'pages-raw', base: '/api/proxy/raw?url=' },
   { type: 'rss2json',          base: 'https://api.rss2json.com/v1/api.json?rss_url='   },
   { type: 'feed2json',         base: 'https://www.toptal.com/developers/feed2json/convert?url=' },
 ];
@@ -5117,7 +5117,7 @@ async function refreshDeaths() {
       '&filter[field]=country.iso3&filter[value][]=PSE&filter[value][]=LBN' +
       '&filter[value][]=SYR&filter[value][]=YEM' +
       '&limit=10&fields[include][]=body&fields[include][]=title&sort[]=date.created:desc';
-    const proxied = `https://globalmonitor.fly.dev/api/proxy/get?url=${encodeURIComponent(url)}`;
+    const proxied = `/api/proxy/get?url=${encodeURIComponent(url)}`;
     const res  = await fetch(proxied, { signal: AbortSignal.timeout(15000) });
     const wrap = await res.json();
     const data = JSON.parse(wrap.contents)?.data || [];
@@ -7179,7 +7179,7 @@ async function fetchACLED() {
   if (!el || !ACLED_KEY) return;
   try {
     const url   = `https://api.acleddata.com/acled/read/?key=${ACLED_KEY}&iso=364,376,275,422,760,887,368,586,004&limit=50&fields=event_date,event_type,country,location,fatalities,notes&format=json`;
-    const proxy = `https://globalmonitor.fly.dev/api/proxy/get?url=${encodeURIComponent(url)}`;
+    const proxy = `/api/proxy/get?url=${encodeURIComponent(url)}`;
     const res   = await fetch(proxy, { signal: AbortSignal.timeout(12000) });
     const wrap  = await res.json();
     const data  = JSON.parse(wrap.contents);
@@ -7269,7 +7269,7 @@ async function fetchUNHCR() {
   if (!grid) return;
   try {
     const url   = 'https://api.unhcr.org/population/v1/population/?limit=20&dataset=population&displayType=totals&countries=PSE,LBN,SYR,YEM,IRQ,AFG&yearFrom=2024&yearTo=2024';
-    const proxy = `https://globalmonitor.fly.dev/api/proxy/get?url=${encodeURIComponent(url)}`;
+    const proxy = `/api/proxy/get?url=${encodeURIComponent(url)}`;
     const res   = await fetch(proxy, { signal: AbortSignal.timeout(10000) });
     const wrap  = await res.json();
     const data  = JSON.parse(wrap.contents);
@@ -7313,7 +7313,7 @@ async function fetchRWReports() {
   if (!list) return;
   try {
     const url   = 'https://api.reliefweb.int/v1/reports?appname=middleeastmonitor&filter[field]=country.iso3&filter[value][]=PSE&filter[value][]=LBN&filter[value][]=YEM&limit=10&fields[include][]=title&fields[include][]=date&fields[include][]=country&fields[include][]=url';
-    const proxy = `https://globalmonitor.fly.dev/api/proxy/get?url=${encodeURIComponent(url)}`;
+    const proxy = `/api/proxy/get?url=${encodeURIComponent(url)}`;
     const res   = await fetch(proxy, { signal: AbortSignal.timeout(10000) });
     const wrap  = await res.json();
     const data  = JSON.parse(wrap.contents);
@@ -7782,7 +7782,7 @@ async function fetchCommodities() {
   for (const c of COMM_SYMBOLS) {
     try {
       const url   = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(c.sym)}?interval=1d&range=2d`;
-      const proxy = `https://globalmonitor.fly.dev/api/proxy/get?url=${encodeURIComponent(url)}`;
+      const proxy = `/api/proxy/get?url=${encodeURIComponent(url)}`;
       const res   = await fetch(proxy, { signal: AbortSignal.timeout(8000) });
       const wrap  = await res.json();
       const meta  = JSON.parse(wrap.contents)?.chart?.result?.[0]?.meta;
@@ -7931,7 +7931,7 @@ async function fetchAviationRadar() {
   try {
     // OpenSky public API – all flights, no auth needed. bbox 10–42°N 24–65°E (includes Yemen / Houthi front)
     const url = 'https://opensky-network.org/api/states/all?lamin=10&lomin=24&lamax=42&lomax=65';
-    const proxy = 'https://globalmonitor.fly.dev/api/proxy/get?url=' + encodeURIComponent(url);
+    const proxy = '/api/proxy/get?url=' + encodeURIComponent(url);
     const res  = await fetch(proxy);
     if (!res.ok) throw new Error('proxy HTTP ' + res.status);
     const wrap = await res.json();
@@ -8502,7 +8502,7 @@ async function fetchOCHAFunding() {
 
   try {
     // Try OCHA HPC API
-    const proxy = 'https://globalmonitor.fly.dev/api/proxy/raw?url=' + encodeURIComponent(
+    const proxy = '/api/proxy/raw?url=' + encodeURIComponent(
       'https://api.hpc.tools/v1/public/plan/year/2025?format=json'
     );
     const res  = await fetch(proxy, { signal: AbortSignal.timeout(8000) });
@@ -8692,7 +8692,7 @@ async function fetchOpenSkyMap() {
   if (!openskyVisible) return;
   try {
     const url   = 'https://opensky-network.org/api/states/all?lamin=10&lomin=24&lamax=42&lomax=65';
-    const proxy = 'https://globalmonitor.fly.dev/api/proxy/get?url=' + encodeURIComponent(url);
+    const proxy = '/api/proxy/get?url=' + encodeURIComponent(url);
     const res   = await fetch(proxy, { signal: AbortSignal.timeout(10000) });
     const wrap  = await res.json();
     const data  = JSON.parse(wrap.contents || '{}');
